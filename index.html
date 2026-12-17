@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Shorts Maker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">📱</div>
+    <h1>Shorts Maker</h1>
+    <p>Cắt highlight, chèn hook và tùy chỉnh phụ đề, giữ tiếng gốc và có thể thêm nhạc nền</p>
+    <div class="pills"><span>✂ Cắt highlight</span><span>🪝 Hook 3 giây đầu</span><span>🎨 Phụ đề tùy chỉnh</span><span>🎵 Nhạc nền</span></div>
+  </header>
+
+  <!-- BƯỚC 1: THIẾT LẬP -->
+  <section id="setup" class="card">
+    <div class="drop" id="drop">
+      <div class="ic">🎬</div>
+      <b id="dropTitle">Kéo thả video vào đây</b>
+      <span class="hint" id="dropSub">hoặc bấm để chọn file</span>
+    </div>
+    <input id="file" type="file" accept="video/*" hidden>
+
+    <div class="note field">🔒 Mở trang và chọn video để dùng, không cần cài ứng dụng hay API key. Whisper nhận dạng ngay trên thiết bị; video không được tải lên máy chủ. Lần đầu cần Internet để tải thư viện và mô hình. Muốn nhanh hơn, chọn Tiny trong Tùy chọn nâng cao.</div>
+
+    <div class="field">
+      <div><label>Số highlight</label>
+        <select id="count"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></div>
+    </div>
+
+    <div class="field">
+      <label>Nhạc nền <span class="hint">(không bắt buộc, tiếng gốc vẫn giữ)</span></label>
+      <input id="musicFile" type="file" accept="audio/*">
+      <div class="hint mini" id="musicName">Chưa chọn nhạc nền</div>
+      <label for="musicVolume" class="field">Âm lượng nhạc nền <span class="hint">(%)</span></label>
+      <input id="musicVolume" type="range" min="0" max="100" value="25">
+      <span class="hint" id="musicVolumeValue">25%</span>
+    </div>
+
+    <details class="adv">
+      <summary>⚙ Tùy chọn nâng cao</summary>
+      <div class="in"><div class="two">
+        <div><label>Ngôn ngữ lời thoại dùng cho hook</label>
+          <select id="lang"><option value="" selected>Tự nhận diện</option><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文</option></select></div>
+        <div><label>Tốc độ nhận dạng</label>
+          <select id="modelSize"><option value="tiny">Nhanh nhất · Tiny</option><option value="base" selected>Cân bằng · Base</option><option value="small">Chính xác hơn · Small</option></select>
+          <span class="hint">Tiny nhanh nhất nhưng có thể sai hơn. Mỗi mô hình tải riêng lần đầu.</span></div>
+        <div><label>Kiểu khung hình</label>
+          <select id="mode"><option value="blur">Video giữa + nền mờ</option><option value="crop">Phóng to full màn hình</option></select></div>
+        <div class="subtitle-options">
+          <label><input id="captionEnable" type="checkbox" checked> Chèn phụ đề</label>
+          <div class="field"><label for="captionPosition">Vị trí dọc <span class="hint" id="captionPositionValue">76% từ trên</span></label>
+            <input id="captionPosition" type="range" min="12" max="88" value="76"></div>
+          <div class="field"><label for="captionFont">Phông chữ</label>
+            <select id="captionFont"><option value="Arial, sans-serif">Arial</option><option value="system-ui, sans-serif">System UI</option><option value="Georgia, serif">Georgia</option><option value="Impact, sans-serif">Impact</option></select></div>
+          <div class="field"><label for="captionSize">Kích thước <span class="hint" id="captionSizeValue">52 px</span></label>
+            <input id="captionSize" type="range" min="28" max="72" value="52"></div>
+        </div>
+        <div><label>Độ dài tối thiểu (giây)</label><input id="minLen" type="number" value="20"></div>
+        <div><label>Độ dài tối đa (giây, ≤ 58)</label><input id="maxLen" type="number" value="55" max="58"></div>
+      </div></div>
+    </details>
+
+    <button class="big" id="go">✨ Tạo Shorts tự động</button>
+  </section>
+
+  <!-- BƯỚC 2: TIẾN TRÌNH -->
+  <section id="prog" class="card" hidden>
+    <div class="steps" id="steps"></div>
+    <div class="bar"><i id="pb"></i></div>
+    <div id="msg"></div>
+  </section>
+
+  <!-- BƯỚC 3: KẾT QUẢ -->
+  <section id="results" hidden>
+    <div class="top">
+      <h2 id="resTitle">Kết quả</h2>
+      <div><button class="sec" id="again">↺ Video khác</button> <button id="all">⬇ Tải tất cả</button></div>
+    </div>
+    <div class="grid" id="list"></div>
+  </section>
+</main>
+
+<div id="modal" hidden>
+  <div class="phone"><canvas id="pcv" width="360" height="640"></canvas><button class="sec" id="pclose">✕ Đóng</button></div>
+</div>
+<div id="toast"></div>
+<video id="ev" hidden playsinline preload="auto"></video>
+<video id="pvv" hidden playsinline preload="auto"></video>
+<audio id="musicEl" hidden preload="auto"></audio>
+<canvas id="cv" hidden></canvas>
+
+<script src="app.js"></script>
+</body>
+</html>
